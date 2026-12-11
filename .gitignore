@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+spark-warehouse/
+data/raw/
+data/processed/
+outputs/
+models/artifacts/
+.ipynb_checkpoints/
+.pytest_cache/

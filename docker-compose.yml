@@ -1,0 +1,38 @@
+# Инфраструктура проекта (опционально, ТЗ п. 7): PostgreSQL + запуск ETL.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: academic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  etl:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_ENABLED: "1"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: academic
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    command: >
+      sh -c "python scripts/download_uci.py &&
+             python scripts/generate_synthetic.py --rows 1000000 &&
+             python -m etl.run_etl"
+
+volumes:
+  pgdata:
